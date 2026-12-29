@@ -1,39 +1,22 @@
-# WearPhones
+# WearPhones — Android Studio Project (Kotlin + Jetpack Compose)
 
-Aplikasi companion web/PWA untuk earphone TWS **HTC NE40C** dan **Vivan Infinity GT2S**.
+Proyek Android Studio native untuk companion app earphone **HTC NE40C** dan **Vivan Infinity GT2S**.
 
-## Struktur Berkas
-- `index.html` — Aplikasi utama WearPhones (standalone HTML/CSS/JS tanpa dependensi eksternal berat)
-- `manifest.json` — Konfigurasi Web App Manifest (PWA, tema hitam `#000000`)
-- `sw.js` — Service worker sederhana untuk cache offline
-- `README.md` — Dokumentasi audit spesifikasi & panduan menjalankan aplikasi
+## Cara Membuka & Build APK
+1. Ekstrak folder `WearPhones`.
+2. Buka **Android Studio** (disarankan Ladybug / 2024.2 atau lebih baru).
+3. Pilih **Open** → arahkan ke folder `WearPhones`.
+4. Tunggu **Gradle Sync** selesai (membutuhkan koneksi internet untuk mengunduh dependensi Jetpack Compose & Material 3).
+5. Hubungkan HP Android (USB Debugging aktif) lalu klik **Run ▶**, atau pilih **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
 
-## Audit Spesifikasi Perangkat
-
-| Aspek | HTC NE40 / NE40C | Vivan Infinity GT2S |
-| --- | --- | --- |
-| **Bluetooth** | V6.0 (BT 5.3 pada sebagian daftar), jarak ±10 m | BT 5.4 (edisi One Piece mencantumkan BT 6.0) |
-| **Driver & Audio** | Φ13 mm, 20 Hz–20 kHz, SBC/AAC, 16 Ω | 13 mm Titanium Alloy, Extra Bass |
-| **Latensi Rendah** | Mode Game via layar case | 38 ms Low Latency / Game Mode |
-| **Baterai** | Earbud ±3,5 jam (hingga 9 jam pada varian manual), total hingga 48 jam (case 400 mAh), cas ±1,5 jam, USB-C | Total hingga 38 jam (8 jam earbuds + 30 jam case), cas <1,5 jam, fast charge 10 mnt = 2 jam, USB-C |
-| **Charging Case** | Layar sentuh warna + rotary knob samping | Layar LED digital indikator baterai |
-| **Peredam Bising** | Tanpa ANC aktif (isolasi suara & NR panggilan HD v2.0) | Tanpa ANC aktif (ENC panggilan) |
-| **Desain & Tahan Air** | In-ear dengan ear tips (manual menyebut tidak tahan air / daftar lain IPX5) | Semi-in-ear tanpa ear tips, IPX4 |
-| **Fitur Khusus** | Terjemahan AI hingga 134 bahasa, kontrol kamera/TikTok via case | Kontrol sentuh langsung + mode game 38 ms |
-
-## Cara Menjalankan
-1. **Browser langsung:** Buka `index.html` di Chrome, Edge, atau Safari.
-2. **Server lokal (untuk fitur PWA/service worker):**
-   ```bash
-   python3 -m http.server 8080
-   ```
-   Lalu buka `http://localhost:8080`.
-3. **Bungkus ke Android (opsional via Capacitor):**
-   ```bash
-   npm init -y
-   npm install @capacitor/core @capacitor/cli @capacitor/android
-   npx cap init WearPhones com.wearphones.app --web-dir .
-   npx cap add android
-   npx cap sync
-   npx cap open android
-   ```
+## Fitur Utama
+- **Desain Sesuai Referensi:** Tema hitam `#000000`, kartu `#1C1C1E`, ring baterai hijau `#30D158`, morphing dock `#21211F` dengan aksen champagne `#CBB194` dan sub-pill `#EBE5DD`.
+- **Animasi Hardware Compose Canvas:** Model berbeda sesuai earphone aktif (**HTC NE40C** smart-screen case + rotary knob, **Vivan Infinity GT2S** semi-in-ear + oval case LED hijau).
+- **Integrasi Bluetooth Android Asli (`BluetoothDeviceManager.kt`):** Izin runtime `BLUETOOTH_CONNECT` & `BLUETOOTH_SCAN` (Android 12+), membaca perangkat Bluetooth terpasang (`bondedDevices`), auto-match `NE40`/`HTC` dan `GT2S`/`Vivan`, serta pembacaan level baterai perangkat bila didukung.
+- **Audio & Utilitas:**
+  - Player open-case monokrom
+  - Equalizer 10-band dengan kurva Compose Canvas langsung
+  - Audio Tidur & Timer
+  - Terjemahan AI (8 mode) + pembacaan frasa via **Android TextToSpeech**
+  - Cari Perangkat dengan nada sonar 2,6 kHz Kiri / Kanan / Keduanya via **Android AudioTrack**
+  - Tabel **Audit Perangkat** HTC NE40C vs Vivan Infinity GT2S (tanpa klaim ANC palsu)
