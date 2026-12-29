@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>WearPhones — HTC NE40C &amp; Vivan Infinity GT2S</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --card-press: #28282b;
+      --dock: #21211f;
+      --sand: #cbb194;
+      --ivory: #ebe5dd;
+      --green: #30d158;
+      --muted: #8e8e93;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #080809;
+      color: #f5f5f3;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    ::-webkit-scrollbar { width: 0px; height: 0px; }
+
+    .device-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 100vh;
+      max-height: 892px;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 480px) {
+      .device-frame {
+        height: calc(100vh - 32px);
+        max-height: 860px;
+        border-radius: 48px;
+        border: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 40px 120px rgba(0,0,0,0.92), 0 0 0 7px #121214;
+      }
+    }
+
+    .screen-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 162px;
+      scroll-behavior: smooth;
+    }
+    .screen-scroll.full { padding-bottom: 32px; }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-in { animation: screenIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .group-card { background: var(--card); border-radius: 22px; }
+    .pill-row {
+      background: var(--card);
+      border-radius: 999px;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .pill-row:active { background: var(--card-press); transform: scale(0.985); }
+
+    /* Sliding segmented control */
+    .seg-wrap {
+      position: relative;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .seg-thumb {
+      position: absolute;
+      top: 4px; bottom: 4px; left: 4px;
+      width: calc((100% - 8px) / 3);
+      border-radius: 999px;
+      background: #636366;
+      transition: transform 0.38s cubic-bezier(0.32, 1.25, 0.64, 1);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    .seg-btn {
+      position: relative; z-index: 2;
+      padding: 12px 6px 10px;
+      border-radius: 999px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: #d1d1d6;
+      transition: color 0.25s ease;
+    }
+    .seg-btn.active { color: #ffffff; }
+
+    /* ======= HARDWARE ANIMATIONS (HTC NE40C & Vivan GT2S) ======= */
+    @keyframes budFloatL {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+    @keyframes budFloatR {
+      0%, 100% { transform: translateY(-3px) rotate(6deg); }
+      50% { transform: translateY(4px) rotate(2deg); }
+    }
+    @keyframes ledPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes lidGlow {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.88; }
+    }
+    @keyframes modeWaveOut {
+      0% { transform: scale(0.85); opacity: 0.6; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+    @keyframes modeWaveIn {
+      0% { transform: scale(1.3); opacity: 0; }
+      45% { opacity: 0.5; }
+      100% { transform: scale(0.88); opacity: 0; }
+    }
+    @keyframes breatheAura {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.06); }
+    }
+    .bud-l-anim { transform-origin: 96px 66px; animation: budFloatL 3.8s ease-in-out infinite; }
+    .bud-r-anim { transform-origin: 184px 66px; animation: budFloatR 4.2s ease-in-out infinite; }
+    .led-anim { animation: ledPulse 2.4s ease-in-out infinite; }
+    .lid-glow-anim { animation: lidGlow 3.6s ease-in-out infinite; }
+    .hero-aura {
+      position: absolute;
+      width: 240px; height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 70%);
+      filter: blur(22px);
+      pointer-events: none;
+      animation: breatheAura 4.5s ease-in-out infinite;
+    }
+    .wave-out {
+      position: absolute;
+      width: 170px; height: 112px;
+      border-radius: 50%;
+      border: 1px solid rgba(235,229,221,0.38);
+      animation: modeWaveOut 2.8s cubic-bezier(0.16,1,0.3,1) infinite;
+      pointer-events: none;
+    }
+    .wave-in {
+      position: absolute;
+      width: 170px; height: 112px;
+      border-radius: 50%;
+      border: 1px solid rgba(203,177,148,0.48);
+      animation: modeWaveIn 2.4s cubic-bezier(0.4,0,0.2,1) infinite;
+      pointer-events: none;
+    }
+    .player-hud {
+      background: rgba(24,24,26,0.72);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    /* ======= MORPHING LIQUID DOCK (232278.jpg) ======= */
+    .dock-layer {
+      position: absolute;
+      left: 14px; right: 14px; bottom: 18px;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .dock-layer > * { pointer-events: auto; }
+    .sub-pill-anchor {
+      position: relative;
+      height: 50px;
+      margin-bottom: -1px;
+      pointer-events: none;
+    }
+    .sub-pill-float {
+      position: absolute;
+      bottom: 10px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--dock);
+      border-radius: 999px;
+      padding: 4px;
+      display: inline-flex; align-items: center; gap: 2px;
+      border: 1px solid rgba(203,177,148,0.26);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+      transition: left 0.36s cubic-bezier(0.28, 1.15, 0.58, 1);
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+    .sub-pill-item {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 500;
+      color: #d6d0c8;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+    .sub-pill-item.active { background: var(--ivory); color: #161615; font-weight: 600; }
+    .goo-neck {
+      position: absolute; bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 34px; height: 12px;
+      transition: left 0.36s cubic-bezier(0.28, 1.15, 0.58, 1);
+      pointer-events: none;
+    }
+    .dock-bar {
+      background: var(--dock);
+      border-radius: 999px;
+      padding: 8px;
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.9);
+    }
+    .dock-btn {
+      height: 46px; min-width: 50px; padding: 0 14px;
+      border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: #ece8e2; font-size: 13px; font-weight: 500;
+      border: 1px solid transparent;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .dock-btn.active {
+      border-color: var(--sand);
+      background: rgba(203,177,148,0.08);
+      padding: 0 20px;
+      color: #ffffff;
+    }
+    .dock-btn span { display: none; white-space: nowrap; }
+    .dock-btn.active span { display: inline; }
+
+    /* EQ */
+    .eq-rail { position: relative; width: 4px; height: 144px; border-radius: 99px; background: #303032; }
+    .eq-bar { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 99px; background: var(--sand); pointer-events: none; }
+    .eq-dot { position: absolute; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--ivory); border: 2px solid #000; transform: translate(-50%, 50%); pointer-events: none; }
+    .eq-inp { position: absolute; top: 50%; left: 50%; width: 144px; height: 24px; transform: translate(-50%, -50%) rotate(-90deg); opacity: 0; cursor: pointer; }
+
+    @keyframes sonar {
+      0% { transform: scale(0.7); opacity: 0.75; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .sonar-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--sand); animation: sonar 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+  </style>
+</head>
+<body>
+
+  <div class="device-frame">
+    <!-- Status Bar -->
+    <div class="h-10 px-7 flex items-center justify-between text-[12px] font-semibold text-white/90 shrink-0 select-none z-20">
+      <span id="clk">07:20</span>
+      <div class="w-20 h-5 bg-black rounded-full"></div>
+      <div class="flex items-center gap-1.5 text-white/80">
+        <i data-lucide="bluetooth" class="w-3.5 h-3.5 text-[#30d158]"></i>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery-full" class="w-4 h-4"></i>
+      </div>
+    </div>
+
+    <div id="screenRoot" class="screen-scroll"></div>
+
+    <!-- Morphing Dock -->
+    <div id="dockLayer" class="dock-layer hidden">
+      <div class="sub-pill-anchor" id="subAnchor">
+        <div class="sub-pill-float" id="subPill"></div>
+        <svg class="goo-neck" id="gooNeck" viewBox="0 0 34 12" fill="none">
+          <path d="M0 0 C12 0 13 12 17 12 C21 12 22 0 34 0 Z" fill="#21211f"/>
+          <path d="M0 0 C12 0 13 12 17 12 C21 12 22 0 34 0" stroke="rgba(203,177,148,0.42)" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="dock-bar" id="dockBar"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-200 absolute top-12 left-6 right-6 z-50 flex justify-center">
+      <div class="px-4 py-2 rounded-full bg-[#21211f] border border-[#cbb194]/40 text-xs font-medium text-[#f5f5f3] shadow-2xl" id="toastMsg">OK</div>
+    </div>
+
+    <!-- Bottom Sheet -->
+    <div id="sheet" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end justify-center p-3">
+      <div id="sheetInner" class="w-full rounded-[30px] bg-[#1c1c1e] border border-white/10 p-5 shadow-2xl max-h-[82%] overflow-y-auto screen-in"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // AUDITED REAL SPECS: HTC NE40C & VIVAN INFINITY GT2S
+    // =========================================================================
+    const EQ_FREQS = ['31','63','125','250','500','1K','2K','4K','8K','16K'];
+    const EQ_PRESETS = {
+      Flat: [0,0,0,0,0,0,0,0,0,0],
+      'Extra Bass': [6,5,3,1,0,-1,0,1,1,1],
+      Vokal: [-2,-1,1,3,4,4,3,1,0,-1],
+      Rock: [4,3,2,-1,-2,0,3,4,4,3],
+      Jazz: [2,1,0,2,3,3,1,2,3,3],
+      Klasik: [3,2,1,0,-1,0,2,3,3,2]
+    };
+
+    const TRACKS = [
+      { id: 'stars', cat: 'tidur', title: 'All The Stars', artist: 'Ambient Session · Malam', dur: '03:54', sec: 234, freq: 174, noise: 'drone' },
+      { id: 'orbit', cat: 'tidur', title: 'Quiet Orbit', artist: 'Deep Drone · 432Hz', dur: '12:00', sec: 720, freq: 136, noise: 'drone' },
+      { id: 'rain', cat: 'alami', title: 'Hujan Malam', artist: 'Pink Noise · Halus', dur: '30:00', sec: 1800, freq: 210, noise: 'pink' },
+      { id: 'sea', cat: 'alami', title: 'Ombak Tenang', artist: 'Brown Noise · Dalam', dur: '25:00', sec: 1500, freq: 140, noise: 'brown' },
+      { id: 'sand', cat: 'asmr', title: 'Space Sand', artist: 'Textured ASMR', dur: '14:15', sec: 855, freq: 480, noise: 'white' },
+      { id: 'focus', cat: 'fokus', title: 'Pure Focus', artist: 'Binaural Balance', dur: '45:00', sec: 2700, freq: 256, noise: 'drone' }
+    ];
+
+    const TR_MODES = [
+      { id: 'tr_free', grp: 'suara', title: 'Bicara Bebas', desc: 'Terjemahan 2 arah · hingga 134 bahasa', icon: 'messages-square' },
+      { id: 'tr_dual', grp: 'suara', title: 'Tatap Muka', desc: 'Berbagi 1 earbud hadap-hadapan', icon: 'split' },
+      { id: 'tr_live', grp: 'suara', title: 'Rapat Multibahasa', desc: 'Terjemahan simultan real-time', icon: 'radio' },
+      { id: 'tr_call', grp: 'suara', title: 'Telepon + Subtitle', desc: 'Panggilan dgn teks langsung', icon: 'phone-call' },
+      { id: 'tr_memo', grp: 'suara', title: 'Catatan Suara AI', desc: 'Rekam & ringkas transkrip', icon: 'mic' },
+      { id: 'tr_text', grp: 'teks', title: 'Mesin Terjemahan', desc: 'Ketik & putar suara (TTS)', icon: 'languages' },
+      { id: 'tr_photo', grp: 'visual', title: 'Terjemahan Foto', desc: 'Pindai papan & dokumen', icon: 'scan-text' },
+      { id: 'tr_sub', grp: 'visual', title: 'Subtitle Video', desc: 'Caption dwibahasa sinkron', icon: 'subtitles' }
+    ];
+
+    const DICT = {
+      'halo': { EN: 'Hello', JP: 'こんにちは', KR: '안녕하세요', ZH: '你好' },
+      'terima kasih': { EN: 'Thank you', JP: 'ありがとうございます', KR: '감사합니다', ZH: '谢谢' },
+      'berapa harganya?': { EN: 'How much is this?', JP: 'いくらですか？', KR: '얼마인가요?', ZH: '多少钱？' }
+    };
+
+    const ACTIONS = ['Putar / Jeda', 'Lagu Berikutnya', 'Trek Sebelumnya', 'Game Mode 38ms', 'Asisten Suara', 'Tolak Panggilan', 'Reduksi Bising', 'Mati'];
+
+    const state = {
+      page: 'home',         // home | translate | audio | profile | eq | shortcuts | find | specs | tr_*
+      homeSub: 'perangkat', // perangkat | pemutar
+      trSub: 'semua',       // semua | suara | teks | visual
+      audioSub: 'tidur',    // tidur | alami | asmr | fokus
+      profileSub: 'perangkat', // perangkat | sistem
+
+      devices: [
+        {
+          id: 'htc-ne40c',
+          name: 'HTC NE40C',
+          model: 'In-Ear TWS · Layar Sentuh & Kenop Putar',
+          bt: 'Bluetooth 6.0',
+          driver: '13mm · 16Ω · 20Hz–20kHz',
+          batteryDesc: '±3,5–9 jam earbud · hingga 48 jam total (400mAh case)',
+          charging: 'USB-C · ±1,5 jam',
+          water: 'Tahan percikan ringan',
+          codec: 'AAC / SBC',
+          l: 99, r: 100, c: 23, chL: false,
+          mode: 'off', // off | nr | game
+          hasSmartScreen: true,
+          hasAiTranslation: true,
+          hasEnc: false,
+          caseWallpaper: 'Analog Dark',
+          gameMode: false,
+          controls: {
+            tap2L: 'Putar / Jeda',
+            tap2R: 'Putar / Jeda',
+            tap3L: 'Lagu Berikutnya',
+            tap3R: 'Lagu Berikutnya',
+            holdL: 'Asisten Suara (2 dtk)',
+            holdR: 'Menu Kenop / Volume',
+            callAnswer: 'Ketuk 2×',
+            callEnd: 'Ketuk 2×'
+          }
+        },
+        {
+          id: 'vivan-gt2s',
+          name: 'Vivan Infinity GT2S',
+          model: 'Semi-In-Ear TWS · LED Digital Display',
+          bt: 'Bluetooth 5.4 (edisi baru 6.0)',
+          driver: '13mm Titanium Alloy · Extra Bass',
+          batteryDesc: '8 jam earbud + 30 jam casing = 38 jam total',
+          charging: 'USB-C Fast Charge (10 mnt = 2 jam)',
+          water: 'IPX4 Tahan keringat & percikan',
+          codec: 'AAC / SBC',
+          l: 92, r: 90, c: 76, chL: true,
+          mode: 'off', // off | enc | game
+          hasSmartScreen: false,
+          hasAiTranslation: false,
+          hasEnc: true,
+          gameMode: true,
+          controls: {
+            tap2L: 'Putar / Jeda',
+            tap2R: 'Putar / Jeda',
+            tap3L: 'Trek Sebelumnya',
+            tap3R: 'Lagu Berikutnya',
+            holdL: 'Asisten Suara (2 dtk)',
+            holdR: 'Game Mode 38ms (2 dtk)',
+            callAnswer: 'Ketuk 2×',
+            callEnd: 'Ketuk 2× (Tahan 2 dtk: Tolak)'
+          }
+        }
+      ],
+      devId: 'htc-ne40c',
+      eqPreset: 'Extra Bass',
+      eqBands: [...EQ_PRESETS['Extra Bass']],
+      savedPresets: {},
+      trackIdx: 0,
+      playing: false,
+      progSec: 2,
+      timerMin: 0,
+      timerLeft: 0,
+      findRinging: false,
+      langFrom: 'ID',
+      langTo: 'EN',
+      chatLog: [
+        { who: 'me', src: 'Halo, suara sudah terhubung?', dst: 'Hello, is the audio connected?' },
+        { who: 'them', src: 'Yes, crystal clear on HTC NE40C.', dst: 'Ya, sangat jernih di HTC NE40C.' }
+      ],
+      memoRec: false,
+      memoSec: 0,
+      memos: [{ title: 'Catatan Uji Audio', dur: '01:12', text: 'HTC NE40C unggul di layar casing & terjemahan AI. Vivan GT2S unggul di daya tahan 8j/38j & latensi 38ms.' }],
+      ocrIdx: 0
+    };
+
+    const dev = () => state.devices.find(d => d.id === state.devId) || state.devices[0];
+    const curTrack = () => TRACKS[state.trackIdx % TRACKS.length];
+
+    // =========================================================================
+    // ANIMATED HARDWARE SVG (Exact Match to HTC NE40C & Vivan Infinity GT2S)
+    // =========================================================================
+    function deviceAnimationSVG(d, compact = false) {
+      const h = compact ? 168 : 202;
+      const wave = d.mode === 'enc' || d.mode === 'nr'
+        ? `<div class="wave-in"></div><div class="wave-in" style="animation-delay:1.1s"></div>`
+        : d.mode === 'game'
+        ? `<div class="wave-out"></div><div class="wave-out" style="animation-delay:1.1s"></div>`
+        : '';
+
+      if (d.id === 'htc-ne40c') {
+        // HTC NE40C: Square-rounded smart touch screen case with side rotary knob + in-ear buds
+        return `
+          <div class="relative w-full flex flex-col items-center justify-center" style="height:${h}px">
+            ${wave}
+            <svg width="${compact?220:258}" height="${compact?158:184}" viewBox="0 0 280 198" fill="none" class="relative z-10">
+              <defs>
+                <linearGradient id="neCase" x1="140" y1="86" x2="140" y2="180" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2c2c30"/><stop offset="1" stop-color="#0f0f11"/>
+                </linearGradient>
+                <linearGradient id="neBud" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#45454a"/><stop offset="0.6" stop-color="#17171a"/><stop offset="1" stop-color="#0a0a0c"/>
+                </linearGradient>
+                <radialGradient id="neScreenGlow" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="rgba(235,229,221,0.22)"/><stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+              </defs>
+              <ellipse cx="140" cy="184" rx="70" ry="7" fill="rgba(255,255,255,0.06)"/>
+              <!-- Left In-Ear Bud floating -->
+              <g class="bud-l-anim">
+                <ellipse cx="102" cy="52" rx="20" ry="17" fill="url(#neBud)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                <ellipse cx="119" cy="54" rx="7" ry="9" fill="#09090b" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <rect x="85" y="58" width="10" height="28" rx="5" transform="rotate(-10 85 58)" fill="url(#neBud)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+              </g>
+              <!-- Right In-Ear Bud floating -->
+              <g class="bud-r-anim">
+                <ellipse cx="178" cy="52" rx="20" ry="17" fill="url(#neBud)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                <ellipse cx="161" cy="54" rx="7" ry="9" fill="#09090b" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                <rect x="185" y="56" width="10" height="28" rx="5" transform="rotate(10 185 56)" fill="url(#neBud)" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+              </g>
+              <!-- Smart Charging Case Body -->
+              <rect x="84" y="92" width="112" height="86" rx="26" fill="url(#neCase)" stroke="rgba(255,255,255,0.24)" stroke-width="1.3"/>
+              <!-- Side Rotary Knob -->
+              <rect x="196" y="120" width="8" height="26" rx="3.5" fill="#525258" stroke="rgba(255,255,255,0.25)" stroke-width="0.9"/>
+              <line x1="198" y1="126" x2="202" y2="126" stroke="#18181b" stroke-width="1.2"/>
+              <line x1="198" y1="133" x2="202" y2="133" stroke="#18181b" stroke-width="1.2"/>
+              <line x1="198" y1="140" x2="202" y2="140" stroke="#18181b" stroke-width="1.2"/>
+              <!-- Full-Color Touch Screen Bezel -->
+              <rect x="97" y="104" width="86" height="62" rx="16" fill="#0a0a0d" stroke="rgba(203,177,148,0.48)" stroke-width="1.3"/>
+              <rect x="99" y="106" width="82" height="58" rx="14" fill="url(#neScreenGlow)" class="lid-glow-anim"/>
+              <!-- Live minimalist watch-face UI on case screen -->
+              <circle cx="140" cy="135" r="18" stroke="rgba(203,177,148,0.5)" stroke-width="1.2" fill="none"/>
+              <line x1="140" y1="135" x2="140" y2="123" stroke="#ebe5dd" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="140" y1="135" x2="149" y2="139" stroke="#cbb194" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="140" cy="135" r="2.2" fill="#ebe5dd"/>
+              <text x="140" y="116" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="6.5" font-family="Inter, sans-serif">NE40C · ${d.c}%</text>
+            </svg>
+          </div>`;
+      }
+
+      // Vivan Infinity GT2S: Semi-in-ear buds (NO rubber ear tips) + LED Digital Display case
+      return `
+        <div class="relative w-full flex flex-col items-center justify-center" style="height:${h}px">
+          ${wave}
+          <svg width="${compact?220:258}" height="${compact?158:184}" viewBox="0 0 280 198" fill="none" class="relative z-10">
+            <defs>
+              <linearGradient id="gtBody" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#3f3f44"/><stop offset="0.55" stop-color="#19191c"/><stop offset="1" stop-color="#0b0b0c"/>
+              </linearGradient>
+              <linearGradient id="gtCase" x1="140" y1="98" x2="140" y2="178" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2c2c2f"/><stop offset="1" stop-color="#101012"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="140" cy="184" rx="68" ry="7" fill="rgba(255,255,255,0.06)"/>
+            <!-- Left Semi-In-Ear Bud (no rubber tip) -->
+            <g class="bud-l-anim">
+              <path d="M84 52 C84 34 108 32 115 48 C120 60 113 72 102 72 L98 72 L98 102 C98 106 92 106 90 102 L87 70 C85 65 84 59 84 52 Z" fill="url(#gtBody)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+              <rect x="93" y="45" width="5" height="10" rx="2.5" fill="#050507"/>
+            </g>
+            <!-- Right Semi-In-Ear Bud (no rubber tip) -->
+            <g class="bud-r-anim">
+              <path d="M196 52 C196 34 172 32 165 48 C160 60 167 72 178 72 L182 72 L182 102 C182 106 188 106 190 102 L193 70 C195 65 196 59 196 52 Z" fill="url(#gtBody)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+              <rect x="182" y="45" width="5" height="10" rx="2.5" fill="#050507"/>
+            </g>
+            <!-- Sleek Oval Case with LED Digital Battery Indicator -->
+            <rect x="74" y="106" width="132" height="72" rx="28" fill="url(#gtCase)" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+            <path d="M84 106 C96 86 184 86 196 106" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" stroke-width="1" class="lid-glow-anim"/>
+            <!-- LED Digital Readout Panel -->
+            <rect x="108" y="128" width="64" height="28" rx="9" fill="#070709" stroke="rgba(48,209,88,0.35)" stroke-width="1"/>
+            <text x="140" y="146" text-anchor="middle" fill="#30d158" font-size="13" font-weight="700" font-family="monospace" class="led-anim">${d.c}%</text>
+            <!-- Tiny L/R charging bars -->
+            <rect x="92" y="136" width="10" height="3" rx="1.5" fill="#30d158" opacity="0.8"/>
+            <rect x="92" y="142" width="10" height="3" rx="1.5" fill="#30d158" opacity="0.45"/>
+            <rect x="178" y="136" width="10" height="3" rx="1.5" fill="#30d158" opacity="0.8"/>
+            <rect x="178" y="142" width="10" height="3" rx="1.5" fill="#30d158" opacity="0.45"/>
+          </svg>
+        </div>`;
+    }
+
+    function ringBattery(pct, label, charging = false, isCase = false) {
+      const r = 24, circ = 2 * Math.PI * r;
+      const dash = (Math.max(0, Math.min(100, pct)) / 100) * circ;
+      return `
+        <div class="flex flex-col items-center gap-2.5">
+          <div class="relative w-[56px] h-[56px] flex items-center justify-center">
+            <svg width="56" height="56" viewBox="0 0 56 56" class="-rotate-90">
+              <circle cx="28" cy="28" r="${r}" stroke="#262629" stroke-width="4.5" fill="none"/>
+              <circle cx="28" cy="28" r="${r}" stroke="#30d158" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${dash} ${circ}" fill="none"/>
+            </svg>
+            ${charging ? `<i data-lucide="zap" class="w-5 h-5 text-[#30d158] fill-[#30d158] absolute"></i>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 text-[15px] font-medium text-white">
+            ${isCase
+              ? `<span class="w-5 h-3.5 rounded-[4px] bg-white text-black flex items-center justify-center text-[7px] font-bold">●</span>`
+              : `<span class="w-[18px] h-[18px] rounded-full bg-white text-black flex items-center justify-center text-[10px] font-bold">${label}</span>`}
+            <span>${pct}%</span>
+          </div>
+        </div>`;
+    }
+
+    const fmt = s => `${Math.floor(s/60)}:${String(Math.max(0,s%60)).padStart(2,'0')}`;
+
+    // =========================================================================
+    // WEB AUDIO (Real Ambient Sound & Find Sonar)
+    // =========================================================================
+    let actx = null, nodes = [], progIv = null, ringIv = null, timerIv = null, memoIv = null;
+    function getCtx() {
+      if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+      if (actx && actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+    function stopAudio() {
+      nodes.forEach(n => { try { n.stop(); } catch(e){} try { n.disconnect(); } catch(e){} });
+      nodes = []; clearInterval(progIv); state.playing = false;
+    }
+    function playAudio(idx) {
+      if (typeof idx === 'number') state.trackIdx = idx;
+      const t = curTrack(); stopAudio(); state.playing = true; state.progSec = 2;
+      const ctx = getCtx();
+      if (ctx) {
+        const g = ctx.createGain(); g.gain.value = 0.22; g.connect(ctx.destination);
+        if (t.noise === 'drone') {
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter();
+          o1.type = 'sine'; o1.frequency.value = t.freq;
+          o2.type = 'triangle'; o2.frequency.value = t.freq * 1.5;
+          f.type = 'lowpass'; f.frequency.value = 320;
+          o1.connect(f); o2.connect(f); f.connect(g); o1.start(); o2.start();
+          nodes.push(o1, o2, f, g);
+        } else {
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+          const arr = buf.getChannelData(0); let last = 0;
+          for (let i = 0; i < arr.length; i++) {
+            const w = Math.random() * 2 - 1;
+            if (t.noise === 'brown') { arr[i] = (last + 0.02 * w) / 1.02; last = arr[i]; arr[i] *= 3; }
+            else if (t.noise === 'pink') { arr[i] = (last + 0.08 * w) / 1.08; last = arr[i]; arr[i] *= 1.6; }
+            else arr[i] = w * 0.28;
+          }
+          const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = t.freq * 2.4;
+          src.connect(f); f.connect(g); src.start(); nodes.push(src, f, g);
+        }
+      }
+      progIv = setInterval(() => {
+        state.progSec++;
+        const e1 = document.getElementById('hudCur'), e2 = document.getElementById('hudBar');
+        if (e1) e1.textContent = fmt(state.progSec);
+        if (e2) e2.style.width = Math.min(100, (state.progSec / t.sec) * 100) + '%';
+      }, 1000);
+      render();
+    }
+    function togglePlay() { if (state.playing) { stopAudio(); render(); toast('Dijeda'); } else { playAudio(state.trackIdx); toast('Memutar: '+curTrack().title); } }
+    function toggleSonar() {
+      state.findRinging = !state.findRinging;
+      if (state.findRinging) {
+        const ctx = getCtx();
+        const beep = () => {
+          if (!ctx || !state.findRinging) return;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(1020, ctx.currentTime);
+          o.frequency.exponentialRampToValueAtTime(1440, ctx.currentTime + 0.16);
+          g.gain.setValueAtTime(0.14, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.32);
+        };
+        beep(); ringIv = setInterval(beep, 950); toast('Suara sonar aktif');
+      } else { clearInterval(ringIv); toast('Suara dihentikan'); }
+      render();
+    }
+    function setTimer(m) {
+      clearInterval(timerIv); state.timerMin = m; state.timerLeft = m * 60;
+      if (m > 0) {
+        timerIv = setInterval(() => {
+          state.timerLeft--; const el = document.getElementById('timerTxt'); if (el) el.textContent = fmt(state.timerLeft);
+          if (state.timerLeft <= 0) { stopAudio(); clearInterval(timerIv); toast('Timer selesai'); render(); }
+        }, 1000);
+      }
+      toast(m > 0 ? `Timer ${m} menit` : 'Timer dimatikan'); render();
+    }
+
+    // =========================================================================
+    // HELPERS & NAVIGATION
+    // =========================================================================
+    let tmr = null;
+    function toast(msg) {
+      const el = document.getElementById('toast'); document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('opacity-0'); clearTimeout(tmr); tmr = setTimeout(() => el.classList.add('opacity-0'), 1900);
+    }
+    function openSheet(html) { document.getElementById('sheetInner').innerHTML = html; document.getElementById('sheet').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeSheet() { document.getElementById('sheet').classList.add('hidden'); }
+    function go(p) {
+      if (p !== 'find' && state.findRinging) { clearInterval(ringIv); state.findRinging = false; }
+      if (p !== 'tr_memo') { clearInterval(memoIv); state.memoRec = false; }
+      state.page = p; document.getElementById('screenRoot').scrollTop = 0; render();
+    }
+    function navHeader(title, back = 'home', right = '') {
+      return `<div class="px-5 pt-2 pb-4 flex items-center justify-between">
+        <button onclick="go('${back}')" class="w-10 h-10 rounded-full bg-[#1c1c1e] flex items-center justify-center"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+        <span class="text-[16px] font-semibold tracking-tight">${title}</span>
+        <div class="min-w-[40px] flex justify-end">${right}</div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // MORPHING DOCK (232278.jpg)
+    // =========================================================================
+    function renderDock() {
+      const layer = document.getElementById('dockLayer'), scroll = document.getElementById('screenRoot');
+      const show = ['home','translate','audio','profile'].includes(state.page);
+      if (!show) { layer.classList.add('hidden'); scroll.classList.add('full'); return; }
+      layer.classList.remove('hidden'); scroll.classList.remove('full');
+
+      const tabs = [
+        { id: 'home', label: 'Beranda', icon: 'home' },
+        { id: 'translate', label: 'Terjemah', icon: 'layers' },
+        { id: 'audio', label: 'Audio', icon: 'folder' },
+        { id: 'profile', label: 'Profil', icon: 'user-circle-2' }
+      ];
+      document.getElementById('dockBar').innerHTML = tabs.map(t => `
+        <button data-tab="${t.id}" onclick="go('${t.id}')" class="dock-btn ${state.page===t.id?'active':''}">
+          <i data-lucide="${t.icon}" class="w-5 h-5 shrink-0"></i><span>${t.label}</span>
+        </button>`).join('');
+
+      let subs = [], cur = '', fn = '';
+      if (state.page === 'home') { subs = [{id:'perangkat',l:'Perangkat'},{id:'pemutar',l:'Pemutar'}]; cur = state.homeSub; fn = 'setHomeSub'; }
+      else if (state.page === 'translate') { subs = [{id:'semua',l:'Semua'},{id:'suara',l:'Suara'},{id:'teks',l:'Teks'},{id:'visual',l:'Visual'}]; cur = state.trSub; fn = 'setTrSub'; }
+      else if (state.page === 'audio') { subs = [{id:'tidur',l:'Tidur'},{id:'alami',l:'Alami'},{id:'asmr',l:'ASMR'},{id:'fokus',l:'Fokus'}]; cur = state.audioSub; fn = 'setAudioSub'; }
+      else { subs = [{id:'perangkat',l:'Audit Spek'},{id:'sistem',l:'Sistem'}]; cur = state.profileSub; fn = 'setProfileSub'; }
+      document.getElementById('subPill').innerHTML = subs.map(s => `<button onclick="${fn}('${s.id}')" class="sub-pill-item ${cur===s.id?'active':''}">${s.l}</button>`).join('');
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(positionSubPill);
+    }
+    function positionSubPill() {
+      const anchor = document.getElementById('subAnchor'), pill = document.getElementById('subPill'), neck = document.getElementById('gooNeck');
+      const btn = document.querySelector(`.dock-btn[data-tab="${state.page}"]`);
+      if (!anchor || !pill || !neck || !btn) return;
+      const ar = anchor.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      const cx = (br.left - ar.left) + br.width / 2;
+      neck.style.left = `${cx}px`;
+      const pw = pill.offsetWidth;
+      pill.style.left = `${Math.max(pw/2+2, Math.min(ar.width-pw/2-2, cx))}px`;
+    }
+    window.addEventListener('resize', positionSubPill);
+    function setHomeSub(v){ state.homeSub=v; render(); }
+    function setTrSub(v){ state.trSub=v; render(); }
+    function setAudioSub(v){ state.audioSub=v; render(); }
+    function setProfileSub(v){ state.profileSub=v; render(); }
+
+    // =========================================================================
+    // SCREENS
+    // =========================================================================
+    function renderScreen() {
+      const p = state.page, d = dev();
+
+      // HOME -> PEMUTAR
+      if (p === 'home' && state.homeSub === 'pemutar') {
+        const t = curTrack(), pct = Math.min(100, (state.progSec / t.sec) * 100);
+        return `
+          <div class="min-h-full flex flex-col justify-between bg-black screen-in">
+            <div class="px-5 pt-2 flex items-center justify-between">
+              <button onclick="openDevSheet()" class="px-3.5 py-2 rounded-full bg-[#1c1c1e] text-xs font-medium text-[#ebe5dd] flex items-center gap-1.5">${d.name} <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-70"></i></button>
+              <button onclick="go('audio')" class="w-9 h-9 rounded-full bg-[#1c1c1e] flex items-center justify-center"><i data-lucide="list-music" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center px-5 relative">
+              <div class="hero-aura"></div>
+              ${deviceAnimationSVG(d, false)}
+              <div class="w-full max-w-[340px] player-hud rounded-[26px] p-4 mt-2 z-20">
+                <div class="flex items-center gap-3 mb-3.5">
+                  <div class="w-11 h-11 rounded-xl bg-black border border-white/15 flex items-center justify-center shrink-0">
+                    <i data-lucide="disc-3" class="w-5 h-5 text-[#ebe5dd] ${state.playing?'animate-spin':''}" style="animation-duration:4s"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[15px] font-semibold truncate">${t.title}</div>
+                    <div class="text-[12px] text-white/60 truncate">${t.artist}</div>
+                  </div>
+                </div>
+                <div class="h-[3px] rounded-full bg-white/20 overflow-hidden mb-1.5"><div id="hudBar" class="h-full bg-white rounded-full" style="width:${pct}%"></div></div>
+                <div class="flex justify-between text-[10px] text-white/60 font-mono mb-3"><span id="hudCur">${fmt(state.progSec)}</span><span>-${t.dur}</span></div>
+                <div class="flex items-center justify-center gap-8">
+                  <button onclick="playAudio((state.trackIdx-1+TRACKS.length)%TRACKS.length)"><i data-lucide="skip-back" class="w-5 h-5 fill-white"></i></button>
+                  <button onclick="togglePlay()" class="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-lg"><i data-lucide="${state.playing?'pause':'play'}" class="w-5 h-5 fill-black"></i></button>
+                  <button onclick="playAudio((state.trackIdx+1)%TRACKS.length)"><i data-lucide="skip-forward" class="w-5 h-5 fill-white"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // HOME -> PERANGKAT (Tailored to audited HTC NE40C & Vivan Infinity GT2S)
+      if (p === 'home') {
+        const midLabel = d.hasEnc ? 'ENC' : 'NR';
+        const modeIdx = d.mode === 'off' ? 0 : d.mode === 'game' ? 2 : 1;
+        return `
+          <div class="px-5 pt-1 screen-in">
+            <div class="flex items-center justify-between mb-1">
+              <button onclick="openDevSheet()" class="px-3.5 py-2 rounded-full bg-[#1c1c1e] text-xs font-medium text-[#ebe5dd] flex items-center gap-1.5">
+                ${d.name} <i data-lucide="chevrons-up-down" class="w-3.5 h-3.5 text-[#cbb194]"></i>
+              </button>
+              <button onclick="go('specs')" class="px-3 py-2 rounded-full bg-[#1c1c1e] text-[11px] font-medium text-[#8e8e93] hover:text-white">Spek</button>
+            </div>
+
+            <div id="heroSlot">${deviceAnimationSVG(d, true)}</div>
+
+            <!-- Battery Rings (232281.jpg) -->
+            <div class="flex items-center justify-around px-3 mb-7">
+              ${ringBattery(d.l, 'L', d.chL, false)}
+              ${ringBattery(d.r, 'R', false, false)}
+              ${ringBattery(d.c, 'C', false, true)}
+            </div>
+
+            <!-- Name Row -->
+            <button onclick="openRename()" class="w-full pill-row px-5 py-4 flex items-center justify-between mb-7">
+              <span class="text-[16px] font-medium">Nama</span>
+              <span class="text-[15px] text-[#8e8e93] flex items-center gap-1">${d.name} <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+            </button>
+
+            <!-- Real Feature-Matched Mode Bar (No fake ANC!) -->
+            <div class="text-[13px] font-medium text-[#8e8e93] px-2 mb-2.5">Mode audio (${d.bt})</div>
+            <div class="seg-wrap mb-2">
+              <div class="seg-thumb" style="transform: translateX(${modeIdx * 100}%);"></div>
+              <button onclick="setMode('off')" class="seg-btn ${d.mode==='off'?'active':''}">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[12px] font-medium">Normal</span>
+              </button>
+              <button onclick="setMode('${d.hasEnc?'enc':'nr'}')" class="seg-btn ${d.mode==='enc'||d.mode==='nr'?'active':''}">
+                <i data-lucide="${d.hasEnc?'mic':'shield'}" class="w-5 h-5"></i>
+                <span class="text-[12px] font-medium">${midLabel} Panggilan</span>
+              </button>
+              <button onclick="setMode('game')" class="seg-btn ${d.mode==='game'?'active':''}">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+                <span class="text-[12px] font-medium">${d.id==='vivan-gt2s'?'Game 38ms':'Low Latency'}</span>
+              </button>
+            </div>
+            <p class="text-[12px] text-[#8e8e93] px-3 mb-7">
+              ${d.id==='htc-ne40c'
+                ? 'HTC NE40C tidak memakai ANC aktif; menggunakan isolasi suara & reduksi bising panggilan.'
+                : 'Vivan Infinity GT2S memakai ENC panggilan & mode gaming latensi rendah 38ms (bukan ANC).'}
+            </p>
+
+            <!-- Controls row -->
+            <button onclick="go('shortcuts')" class="w-full pill-row px-5 py-4 flex items-center justify-between">
+              <span class="text-[16px] font-medium">Kontrol sentuh</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#8e8e93]"></i>
+            </button>
+            <p class="text-[13px] text-[#8e8e93] px-3 mt-2.5 mb-7">Sesuaikan gestur ketuk &amp; tahan untuk ${d.name}.</p>
+
+            <!-- Call Controls -->
+            <div class="text-[13px] font-medium text-[#8e8e93] px-2 mb-2.5">Kontrol panggilan</div>
+            <div class="group-card divide-y divide-white/[0.06] mb-7">
+              <div class="px-5 py-4 flex items-center justify-between text-[15px]"><span>Angkat panggilan</span><span class="text-[#8e8e93]">${d.controls.callAnswer}</span></div>
+              <div class="px-5 py-4 flex items-center justify-between text-[15px]"><span>Tutup panggilan</span><span class="text-[#8e8e93] text-right">${d.controls.callEnd}</span></div>
+            </div>
+
+            <!-- Model-Specific Tools -->
+            <div class="text-[13px] font-medium text-[#8e8e93] px-2 mb-2.5">Fitur ${d.name}</div>
+            <div class="group-card divide-y divide-white/[0.06]">
+              ${d.hasSmartScreen ? `<button onclick="openCaseWallpaper()" class="w-full px-5 py-4 flex items-center justify-between text-[15px]"><span>Layar &amp; kenop putar casing</span><span class="text-[#8e8e93]">${d.caseWallpaper} ›</span></button>` : ''}
+              ${d.hasAiTranslation ? `<button onclick="go('translate')" class="w-full px-5 py-4 flex items-center justify-between text-[15px]"><span>Terjemahan AI (134 bahasa)</span><i data-lucide="chevron-right" class="w-4 h-4 text-[#8e8e93]"></i></button>` : ''}
+              <button onclick="go('eq')" class="w-full px-5 py-4 flex items-center justify-between text-[15px]"><span>Ekualizer 10-Band</span><span class="text-[#8e8e93]">${state.eqPreset} ›</span></button>
+              <button onclick="go('find')" class="w-full px-5 py-4 flex items-center justify-between text-[15px]"><span>Cari perangkat</span><i data-lucide="chevron-right" class="w-4 h-4 text-[#8e8e93]"></i></button>
+              <button onclick="go('specs')" class="w-full px-5 py-4 flex items-center justify-between text-[15px]"><span>Audit spesifikasi lengkap</span><i data-lucide="chevron-right" class="w-4 h-4 text-[#8e8e93]"></i></button>
+            </div>
+          </div>`;
+      }
+
+      // SPECS AUDIT PAGE
+      if (p === 'specs') {
+        return `
+          <div class="screen-in">
+            ${navHeader('Audit Perangkat', 'home')}
+            <div class="px-5 space-y-4">
+              ${state.devices.map(item => `
+                <div class="group-card p-5 space-y-2.5 ${item.id===state.devId?'border border-[#cbb194]/45':''}">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-[16px] font-semibold">${item.name}</div>
+                      <div class="text-[11px] text-[#cbb194]">${item.model}</div>
+                    </div>
+                    <button onclick="state.devId='${item.id}'; go('home');" class="px-3 py-1 rounded-full text-[11px] font-semibold ${item.id===state.devId?'bg-[#ebe5dd] text-black':'bg-white/10 text-white'}">${item.id===state.devId?'Aktif':'Pilih'}</button>
+                  </div>
+                  <div class="divide-y divide-white/[0.06] text-[12px] pt-1">
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Bluetooth</span><span class="text-right">${item.bt}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Driver</span><span class="text-right">${item.driver}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Baterai</span><span class="text-right">${item.batteryDesc}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Pengisian</span><span class="text-right">${item.charging}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Codec</span><span class="text-right">${item.codec}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">Tahan air</span><span class="text-right">${item.water}</span></div>
+                    <div class="py-2 flex justify-between gap-3"><span class="text-[#8e8e93]">ANC Aktif</span><span class="text-right text-[#cbb194]">Tidak ada (${item.hasEnc?'ENC panggilan':'Isolasi / NR'})</span></div>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // TRANSLATE HUB
+      if (p === 'translate') {
+        const list = state.trSub === 'semua' ? TR_MODES : TR_MODES.filter(x => x.grp === state.trSub);
+        return `
+          <div class="px-5 pt-2 screen-in">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h1 class="text-[28px] font-semibold tracking-tight leading-tight">Terjemahan</h1>
+                <p class="text-[12px] text-[#8e8e93] mt-0.5">${d.hasAiTranslation?'Dioptimalkan untuk HTC NE40C':'Mode universal ponsel'}</p>
+              </div>
+              <button onclick="const t=state.langFrom; state.langFrom=state.langTo; state.langTo=t; render();" class="px-3.5 py-2 rounded-full bg-[#1c1c1e] text-xs text-[#ebe5dd] flex items-center gap-1.5">${state.langFrom} ↔ ${state.langTo}</button>
+            </div>
+            <div class="group-card divide-y divide-white/[0.06]">
+              ${list.map(m => `
+                <button onclick="go('${m.id}')" class="w-full px-4 py-4 flex items-center justify-between text-left active:bg-white/[0.04]">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-full bg-white/[0.06] flex items-center justify-center shrink-0"><i data-lucide="${m.icon}" class="w-4 h-4 text-[#cbb194]"></i></div>
+                    <div><div class="text-[15px] font-medium">${m.title}</div><div class="text-[12px] text-[#8e8e93]">${m.desc}</div></div>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-[#8e8e93]"></i>
+                </button>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // AUDIO HUB
+      if (p === 'audio') {
+        const list = TRACKS.filter(t => t.cat === state.audioSub);
+        return `
+          <div class="px-5 pt-2 screen-in">
+            <div class="flex items-center justify-between mb-5">
+              <div><h1 class="text-[28px] font-semibold tracking-tight">Audio</h1><p class="text-[12px] text-[#8e8e93]">Ambient via Web Audio</p></div>
+              <button onclick="openTimerSheet()" class="px-3.5 py-2 rounded-full bg-[#1c1c1e] text-xs text-[#ebe5dd] flex items-center gap-1.5"><i data-lucide="timer" class="w-3.5 h-3.5 text-[#cbb194]"></i><span id="timerTxt">${state.timerLeft>0?fmt(state.timerLeft):'Timer'}</span></button>
+            </div>
+            <div class="group-card divide-y divide-white/[0.06]">
+              ${list.map(t => {
+                const idx = TRACKS.findIndex(x => x.id === t.id), act = state.playing && state.trackIdx === idx;
+                return `<button onclick="${act?'togglePlay()':`playAudio(${idx})`}" class="w-full px-4 py-4 flex items-center justify-between text-left">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center ${act?'bg-[#ebe5dd] text-black':'bg-white/[0.06] text-[#cbb194]'}"><i data-lucide="${act?'pause':'play'}" class="w-4 h-4"></i></div>
+                    <div><div class="text-[15px] font-medium">${t.title}</div><div class="text-[12px] text-[#8e8e93]">${t.artist}</div></div>
+                  </div>
+                  <span class="text-xs text-[#8e8e93] font-mono">${t.dur}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+
+      // PROFILE
+      if (p === 'profile') {
+        return `
+          <div class="px-5 pt-2 screen-in">
+            <h1 class="text-[28px] font-semibold tracking-tight mb-5">Profil</h1>
+            ${state.profileSub === 'perangkat' ? `
+              <div class="group-card divide-y divide-white/[0.06]">
+                ${state.devices.map(item => `
+                  <button onclick="state.devId='${item.id}'; go('home');" class="w-full px-5 py-4 flex items-center justify-between text-left">
+                    <div><div class="text-[15px] font-semibold">${item.name}</div><div class="text-[12px] text-[#8e8e93]">${item.bt} · ${item.codec}</div></div>
+                    <span class="text-xs ${item.id===state.devId?'text-[#30d158]':'text-[#8e8e93]'}">${item.id===state.devId?'Terhubung':'Pilih'}</span>
+                  </button>`).join('')}
+                <button onclick="go('specs')" class="w-full px-5 py-4 flex items-center justify-between text-[15px] text-[#cbb194]"><span>Bandingkan audit spek</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              </div>
+            ` : `
+              <div class="group-card divide-y divide-white/[0.06]">
+                <div class="px-5 py-4 flex justify-between text-[15px]"><span>Aplikasi</span><span class="text-[#8e8e93]">WearPhones v4.0</span></div>
+                <div class="px-5 py-4 flex justify-between text-[15px]"><span>Bahasa</span><span class="text-[#8e8e93]">Indonesia</span></div>
+                <div class="px-5 py-4 flex justify-between text-[15px]"><span>Mode Offline</span><span class="text-[#30d158]">Siap (PWA)</span></div>
+              </div>
+            `}
+          </div>`;
+      }
+
+      // EQ
+      if (p === 'eq') {
+        const all = { ...EQ_PRESETS, ...state.savedPresets };
+        const pts = state.eqBands.map((v, i) => `${(i/9)*300},${44-(v/12)*32}`).join(' ');
+        return `<div class="screen-in">${navHeader('Ekualizer 10-Band', 'home', `<button onclick="openSaveEq()" class="text-[13px] font-medium text-[#cbb194]">Simpan</button>`)}
+          <div class="px-5 space-y-4">
+            <div class="flex gap-2 overflow-x-auto pb-1">${Object.keys(all).map(k => `<button onclick="state.eqPreset='${k}'; state.eqBands=[...${JSON.stringify(all[k])}]; render();" class="shrink-0 px-4 py-2 rounded-full text-xs font-medium ${state.eqPreset===k?'bg-[#ebe5dd] text-black':'bg-[#1c1c1e] text-[#d6d0c8]'}">${k}</button>`).join('')}</div>
+            <div class="group-card p-5"><svg viewBox="0 0 300 88" class="w-full h-24"><line x1="0" y1="44" x2="300" y2="44" stroke="rgba(255,255,255,0.1)" stroke-dasharray="3 3"/><polyline id="eqPoly" fill="none" stroke="#cbb194" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg></div>
+            <div class="group-card p-4"><div class="grid grid-cols-10 gap-1 justify-items-center">${state.eqBands.map((val, i) => {
+              const pct = ((val + 12) / 24) * 100;
+              return `<div class="flex flex-col items-center"><span class="text-[9px] text-[#d6d0c8] mb-2" id="ev-${i}">${val>0?'+'+val:val}</span><div class="eq-rail"><div class="eq-bar" id="ef-${i}" style="height:${pct}%"></div><div class="eq-dot" id="ek-${i}" style="bottom:${pct}%"></div><input type="range" min="-12" max="12" value="${val}" data-eqi="${i}" class="eq-inp"/></div><span class="text-[8px] text-[#8e8e93] mt-2">${EQ_FREQS[i]}</span></div>`;
+            }).join('')}</div></div>
+          </div></div>`;
+      }
+
+      // SHORTCUTS
+      if (p === 'shortcuts') {
+        const c = d.controls;
+        return `<div class="screen-in">${navHeader('Kontrol sentuh', 'home')}
+          <div class="px-5 space-y-5">
+            <div class="text-xs text-[#8e8e93] px-2">Pemetaan bawaan untuk <strong>${d.name}</strong></div>
+            <div class="group-card divide-y divide-white/[0.06]">
+              <button onclick="pickCtrl('tap2L','Ketuk 2× Kiri')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Ketuk 2× Kiri</span><span class="text-[#8e8e93]">${c.tap2L} ›</span></button>
+              <button onclick="pickCtrl('tap2R','Ketuk 2× Kanan')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Ketuk 2× Kanan</span><span class="text-[#8e8e93]">${c.tap2R} ›</span></button>
+              <button onclick="pickCtrl('tap3L','Ketuk 3× Kiri')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Ketuk 3× Kiri</span><span class="text-[#8e8e93]">${c.tap3L} ›</span></button>
+              <button onclick="pickCtrl('tap3R','Ketuk 3× Kanan')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Ketuk 3× Kanan</span><span class="text-[#8e8e93]">${c.tap3R} ›</span></button>
+              <button onclick="pickCtrl('holdL','Tahan 2 dtk Kiri')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Tahan 2 dtk Kiri</span><span class="text-[#8e8e93]">${c.holdL} ›</span></button>
+              <button onclick="pickCtrl('holdR','Tahan 2 dtk Kanan')" class="w-full px-5 py-4 flex justify-between text-[15px]"><span>Tahan 2 dtk Kanan</span><span class="text-[#8e8e93]">${c.holdR} ›</span></button>
+            </div>
+          </div></div>`;
+      }
+
+      // FIND
+      if (p === 'find') {
+        return `<div class="min-h-full flex flex-col screen-in">${navHeader('Cari perangkat', 'home')}
+          <div class="px-5 flex-1 flex flex-col justify-between">
+            <div class="group-card p-4"><div class="text-[15px] font-semibold">${d.name}</div><div class="text-xs text-[#30d158] mt-0.5">Sinyal dekat</div></div>
+            <div class="flex items-center justify-center my-20"><div class="relative w-32 h-32 flex items-center justify-center"><div class="sonar-ring" style="${state.findRinging?'animation-duration:1s':''}"></div><div class="sonar-ring" style="animation-delay:0.8s"></div><div class="w-16 h-16 rounded-full bg-[#1c1c1e] border border-[#cbb194] flex items-center justify-center z-10"><i data-lucide="headphones" class="w-6 h-6 text-[#ebe5dd]"></i></div></div></div>
+            <button onclick="toggleSonar()" class="w-full py-4 rounded-full text-[15px] font-semibold ${state.findRinging?'bg-[#ff453a] text-white':'bg-[#ebe5dd] text-black'}">${state.findRinging?'Hentikan suara':'Putar suara sonar'}</button>
+          </div></div>`;
+      }
+
+      // TRANSLATE DEMOS
+      if (p === 'tr_free' || p === 'tr_live') {
+        return `<div class="min-h-full flex flex-col screen-in">${navHeader(p==='tr_live'?'Rapat Multibahasa':'Bicara Bebas', 'translate')}
+          <div class="px-5 space-y-2.5 flex-1">${state.chatLog.map(c => `<div class="p-3.5 rounded-2xl max-w-[88%] ${c.who==='me'?'ml-auto bg-[#2a2a2d]':'group-card'}"><div class="text-xs text-[#d1d1d6]">${c.src}</div><div class="text-xs font-medium text-[#cbb194] mt-1">${c.dst}</div></div>`).join('')}</div>
+          <div class="p-5 flex gap-2.5 mt-4"><button onclick="addChat('me')" class="flex-1 py-3.5 rounded-full bg-[#ebe5dd] text-black text-xs font-semibold">Bicara (${state.langFrom})</button><button onclick="addChat('them')" class="flex-1 py-3.5 rounded-full bg-[#1c1c1e] text-white text-xs font-medium">Lawan (${state.langTo})</button></div></div>`;
+      }
+      if (p === 'tr_text') {
+        return `<div class="screen-in">${navHeader('Mesin Terjemahan', 'translate')}<div class="px-5 space-y-3"><textarea id="txIn" rows="4" placeholder="Ketik: halo, terima kasih, berapa harganya?" class="w-full group-card p-4 text-[14px] outline-none resize-none"></textarea><div class="flex gap-2"><select id="txLang" class="bg-[#1c1c1e] rounded-full px-4 py-3 text-xs"><option>EN</option><option>JP</option><option>KR</option><option>ZH</option></select><button onclick="doTx()" class="flex-1 py-3 rounded-full bg-[#ebe5dd] text-black text-xs font-semibold">Terjemahkan</button></div><div id="txBox" class="group-card p-4 hidden"><div id="txOut" class="text-[15px] font-medium text-[#ebe5dd] mb-3"></div><button onclick="if('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('txOut').textContent))" class="px-4 py-1.5 rounded-full bg-white/10 text-xs">Putar suara</button></div></div></div>`;
+      }
+      if (p === 'tr_dual') {
+        return `<div class="min-h-full flex flex-col p-4 gap-3 screen-in"><div class="flex-1 group-card p-6 flex flex-col items-center justify-between text-center rotate-180"><span class="text-xs text-[#8e8e93]">${state.langTo}</span><span class="text-[15px]">Tap untuk berbicara</span><button onclick="toast('Merekam lawan...')" class="px-7 py-2.5 rounded-full bg-white/10 text-xs">Mulai</button></div><button onclick="go('translate')" class="mx-auto px-6 py-2 rounded-full bg-[#1c1c1e] text-xs text-[#cbb194]">Tutup</button><div class="flex-1 group-card p-6 flex flex-col items-center justify-between text-center border border-[#cbb194]/40"><span class="text-xs text-[#cbb194]">${state.langFrom}</span><span class="text-[15px]">Halo! Apa kabar?</span><button onclick="toast('Merekam kamu...')" class="px-7 py-2.5 rounded-full bg-[#ebe5dd] text-black text-xs font-semibold">Bicara</button></div></div>`;
+      }
+      if (p === 'tr_call' || p === 'tr_memo' || p === 'tr_photo' || p === 'tr_sub') {
+        return `<div class="screen-in">${navHeader(p==='tr_call'?'Telepon + Subtitle':p==='tr_memo'?'Catatan Suara AI':p==='tr_photo'?'Terjemahan Foto':'Subtitle Video', 'translate')}
+          <div class="px-5"><div class="group-card p-6 text-center text-xs text-[#d1d1d6]">${p==='tr_photo'?'出口 · EXIT → PINTU KELUAR':p==='tr_memo'?state.memos[0].text:'Subtitle dwibahasa aktif untuk '+d.name}</div></div></div>`;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // ACTIONS
+    // =========================================================================
+    function setMode(m) {
+      dev().mode = m;
+      const idx = m === 'off' ? 0 : m === 'game' ? 2 : 1;
+      const thumb = document.querySelector('.seg-thumb'); if (thumb) thumb.style.transform = `translateX(${idx*100}%)`;
+      document.querySelectorAll('.seg-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const slot = document.getElementById('heroSlot'); if (slot) slot.innerHTML = deviceAnimationSVG(dev(), true);
+      toast(m==='off'?'Mode Normal':m==='game'?'Mode Low Latency aktif':(dev().hasEnc?'ENC panggilan aktif':'Reduksi bising aktif'));
+    }
+    function openDevSheet() {
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">Pilih perangkat</h3><div class="space-y-2 mb-3">${state.devices.map(item => `<button onclick="state.devId='${item.id}'; closeSheet(); render(); toast('Aktif: ${item.name}');" class="w-full px-5 py-3.5 rounded-2xl text-left flex justify-between items-center text-[14px] ${item.id===state.devId?'bg-[#ebe5dd] text-black font-semibold':'bg-white/5 text-white'}"><span>${item.name}</span><span class="text-[11px] opacity-70">${item.bt}</span></button>`).join('')}</div><button onclick="closeSheet(); go('specs');" class="w-full py-3 rounded-full bg-white/10 text-xs">Lihat Audit Spesifikasi</button>`);
+    }
+    function openRename() {
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">Ubah nama</h3><input id="rnInp" value="${dev().name}" class="w-full rounded-full bg-black border border-white/15 px-5 py-3.5 text-sm outline-none mb-4"/><div class="flex gap-2"><button onclick="closeSheet()" class="flex-1 py-3 rounded-full bg-white/10 text-xs">Batal</button><button onclick="const v=document.getElementById('rnInp').value.trim(); if(v){dev().name=v;} closeSheet(); render(); toast('Nama disimpan');" class="flex-1 py-3 rounded-full bg-[#ebe5dd] text-black text-xs font-semibold">Simpan</button></div>`);
+    }
+    function openCaseWallpaper() {
+      const opts = ['Analog Dark','Minimal Time','Battery Ring','Sand Aura'];
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">Layar Casing HTC NE40C</h3><div class="space-y-2">${opts.map(o => `<button onclick="dev().caseWallpaper='${o}'; closeSheet(); render(); toast('Layar casing: ${o}');" class="w-full text-left px-4 py-3 rounded-2xl text-sm ${dev().caseWallpaper===o?'bg-[#ebe5dd] text-black font-semibold':'bg-white/5'}">${o}</button>`).join('')}</div>`);
+    }
+    function pickCtrl(key, title) {
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">${title}</h3><div class="space-y-1.5 mb-3">${ACTIONS.map(a => `<button onclick="dev().controls['${key}']='${a}'; closeSheet(); render(); toast('${a}');" class="w-full text-left px-4 py-3 rounded-2xl text-sm ${dev().controls[key]===a?'bg-[#ebe5dd] text-black font-semibold':'bg-white/5'}">${a}</button>`).join('')}</div>`);
+    }
+    function openSaveEq() {
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">Simpan preset EQ</h3><input id="eqNm" placeholder="Nama preset" class="w-full rounded-full bg-black border border-white/15 px-5 py-3.5 text-sm outline-none mb-4"/><button onclick="const n=document.getElementById('eqNm').value.trim(); if(n){state.savedPresets[n]=[...state.eqBands]; state.eqPreset=n;} closeSheet(); render();" class="w-full py-3 rounded-full bg-[#ebe5dd] text-black text-xs font-semibold">Simpan</button>`);
+    }
+    function openTimerSheet() {
+      openSheet(`<h3 class="text-[16px] font-semibold mb-3">Timer tidur</h3><div class="grid grid-cols-4 gap-2">${[0,15,30,60].map(m=>`<button onclick="setTimer(${m}); closeSheet();" class="py-3 rounded-full text-xs font-semibold ${state.timerMin===m?'bg-[#ebe5dd] text-black':'bg-white/10'}">${m===0?'Mati':m+'m'}</button>`).join('')}</div>`);
+    }
+    function addChat(who) { state.chatLog.push(who==='me'?{who,src:'Di mana pintu keluar?',dst:'Where is the exit?'}:{who,src:'Straight ahead.',dst:'Lurus di depan.'}); render(); }
+    function doTx() { const raw=(document.getElementById('txIn').value||'').trim().toLowerCase(), l=document.getElementById('txLang').value; if(!raw)return; document.getElementById('txBox').classList.remove('hidden'); document.getElementById('txOut').textContent=(DICT[raw]&&DICT[raw][l])||`[${l}] ${raw}`; }
+
+    function bindInputs() {
+      document.querySelectorAll('[data-eqi]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = Number(e.target.dataset.eqi), v = Number(e.target.value);
+          state.eqBands[i] = v; state.eqPreset = 'Kustom';
+          const pct = ((v + 12) / 24) * 100;
+          const f = document.getElementById(`ef-${i}`), k = document.getElementById(`ek-${i}`), l = document.getElementById(`ev-${i}`), pl = document.getElementById('eqPoly');
+          if (f) f.style.height = pct + '%'; if (k) k.style.bottom = pct + '%'; if (l) l.textContent = v>0?'+'+v:v;
+          if (pl) pl.setAttribute('points', state.eqBands.map((b, idx) => `${(idx/9)*300},${44-(b/12)*32}`).join(' '));
+        });
+      });
+    }
+    function render() { document.getElementById('screenRoot').innerHTML = renderScreen(); renderDock(); bindInputs(); if (window.lucide) lucide.createIcons(); }
+    const tick = () => { const d = new Date(); document.getElementById('clk').textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+    tick(); setInterval(tick, 30000); render();
+  </script>
+</body>
+</html>
