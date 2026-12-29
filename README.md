@@ -1,22 +1,16 @@
-# WearPhones — Android Studio Project (Kotlin + Jetpack Compose)
+# WearPhones — Android (Kotlin + Jetpack Compose)
 
-Proyek Android Studio native untuk companion app earphone **HTC NE40C** dan **Vivan Infinity GT2S**.
+Companion app Android native untuk **HTC NE40C** dan **Vivan Infinity GT2S**, siap di-build otomatis dengan **GitHub Actions** (tanpa perlu install Android Studio).
 
-## Cara Membuka & Build APK
-1. Ekstrak folder `WearPhones`.
-2. Buka **Android Studio** (disarankan Ladybug / 2024.2 atau lebih baru).
-3. Pilih **Open** → arahkan ke folder `WearPhones`.
-4. Tunggu **Gradle Sync** selesai (membutuhkan koneksi internet untuk mengunduh dependensi Jetpack Compose & Material 3).
-5. Hubungkan HP Android (USB Debugging aktif) lalu klik **Run ▶**, atau pilih **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+## Cara Build APK lewat GitHub Actions
+1. Ekstrak arsip ini, lalu unggah seluruh isi folder `WearPhones/` (termasuk folder `.github/`) ke repository GitHub kamu di branch `main`.
+2. Buka tab **Actions** di repository GitHub kamu.
+3. Workflow **Build WearPhones APK** akan berjalan otomatis setiap kali `push` ke `main`/`master` (atau klik **Run workflow** untuk menjalankannya manual).
+4. Setelah selesai (tanda centang hijau), buka hasil run tersebut lalu gulir ke bagian **Artifacts**.
+5. Unduh **WearPhones-debug-apk**, ekstrak, dan install `app-debug.apk` di HP Android kamu.
 
 ## Fitur Utama
-- **Desain Sesuai Referensi:** Tema hitam `#000000`, kartu `#1C1C1E`, ring baterai hijau `#30D158`, morphing dock `#21211F` dengan aksen champagne `#CBB194` dan sub-pill `#EBE5DD`.
-- **Animasi Hardware Compose Canvas:** Model berbeda sesuai earphone aktif (**HTC NE40C** smart-screen case + rotary knob, **Vivan Infinity GT2S** semi-in-ear + oval case LED hijau).
-- **Integrasi Bluetooth Android Asli (`BluetoothDeviceManager.kt`):** Izin runtime `BLUETOOTH_CONNECT` & `BLUETOOTH_SCAN` (Android 12+), membaca perangkat Bluetooth terpasang (`bondedDevices`), auto-match `NE40`/`HTC` dan `GT2S`/`Vivan`, serta pembacaan level baterai perangkat bila didukung.
-- **Audio & Utilitas:**
-  - Player open-case monokrom
-  - Equalizer 10-band dengan kurva Compose Canvas langsung
-  - Audio Tidur & Timer
-  - Terjemahan AI (8 mode) + pembacaan frasa via **Android TextToSpeech**
-  - Cari Perangkat dengan nada sonar 2,6 kHz Kiri / Kanan / Keduanya via **Android AudioTrack**
-  - Tabel **Audit Perangkat** HTC NE40C vs Vivan Infinity GT2S (tanpa klaim ANC palsu)
+- **Desain Sesuai Referensi:** Latar hitam `#000000`, kartu `#1C1C1E`, ring baterai hijau `#30D158`, dan *morphing dock* `#21211F` dengan aksen `#CBB194` & sub-pill `#EBE5DD`.
+- **Animasi Hardware Compose Canvas:** Model otomatis menyesuaikan **HTC NE40C** (case layar sentuh + rotary knob) dan **Vivan Infinity GT2S** (semi-in-ear + case oval LED hijau).
+- **Integrasi Android Asli:** `BluetoothDeviceManager.kt` (`bondedDevices`, auto-match `NE40`/`HTC` & `GT2S`/`Vivan`, izin Android 12+), `FindMySoundPlayer.kt` (nada sonar 2,6 kHz via `AudioTrack`), dan **TextToSpeech** bawaan Android.
+- **Layar Lengkap:** Perangkat (mode jujur tanpa ANC palsu & kontrol sentuh), Player monokrom, Equalizer 10-band, Audio Tidur & Timer, Terjemahan AI, Audit Perangkat, Cari Perangkat, dan Pengaturan Bluetooth.
