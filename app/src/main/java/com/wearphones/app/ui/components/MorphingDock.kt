@@ -120,19 +120,19 @@ fun MorphingDock(
                     val h = size.height
                     val bridge = Path().apply {
                         moveTo(0f, 0f)
-                        quadraticTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
+                        quadraticBezierTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
                         lineTo(w * 0.52f, h)
-                        quadraticTo(w * 0.58f, h * 0.25f, w, 0f)
+                        quadraticBezierTo(w * 0.58f, h * 0.25f, w, 0f)
                         close()
                     }
                     drawPath(path = bridge, color = WpDock)
                     val leftEdge = Path().apply {
                         moveTo(0f, 0f)
-                        quadraticTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
+                        quadraticBezierTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
                     }
                     val rightEdge = Path().apply {
                         moveTo(w, 0f)
-                        quadraticTo(w * 0.58f, h * 0.25f, w * 0.52f, h)
+                        quadraticBezierTo(w * 0.58f, h * 0.25f, w * 0.52f, h)
                     }
                     drawPath(leftEdge, WpAccent.copy(alpha = 0.72f), style = Stroke(width = 2.2f))
                     drawPath(rightEdge, WpAccent.copy(alpha = 0.72f), style = Stroke(width = 2.2f))

@@ -27,7 +27,19 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --stacktrace 2>&1 | tee gradle_build.log
+
+      - name: Print Kotlin Errors to Summary on Failure
+        if: failure()
+        run: |
+          echo "### Error Kompilasi Kotlin" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E "^e:|Unresolved|FAILED|Exception" gradle_build.log | head -n 40 >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "=== DETAIL ERROR ==="
+          grep -E "^e:|Unresolved" gradle_build.log || true
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
