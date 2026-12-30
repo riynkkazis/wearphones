@@ -4,7 +4,10 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -14,6 +17,7 @@ data class BondedBtDevice(
     val name: String,
     val address: String,
     val batteryLevel: Int?,
+    val isConnected: Boolean,
     val matchedProfile: EarphoneId?
 )
 
@@ -48,9 +52,34 @@ class BluetoothDeviceManager(private val context: Context) {
                 name = name,
                 address = device.address,
                 batteryLevel = readBatteryLevel(device),
+                isConnected = isDeviceConnected(device),
                 matchedProfile = matchProfile(name)
             )
-        }.sortedByDescending { it.matchedProfile != null }
+        }.sortedWith(
+            compareByDescending<BondedBtDevice> { it.isConnected }
+                .thenByDescending { it.matchedProfile != null }
+        )
+    }
+
+    fun registerStateReceiver(onEvent: () -> Unit): BroadcastReceiver {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                onEvent()
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction("android.bluetooth.device.action.BATTERY_LEVEL_CHANGED")
+        }
+        ContextCompat.registerReceiver(
+            context,
+            receiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        return receiver
     }
 
     private fun matchProfile(name: String): EarphoneId? {
@@ -69,6 +98,15 @@ class BluetoothDeviceManager(private val context: Context) {
             if (level != null && level in 0..100) level else null
         } catch (_: Exception) {
             null
+        }
+    }
+
+    private fun isDeviceConnected(device: BluetoothDevice): Boolean {
+        return try {
+            val method = device.javaClass.getMethod("isConnected")
+            method.invoke(device) as? Boolean ?: false
+        } catch (_: Exception) {
+            false
         }
     }
 }

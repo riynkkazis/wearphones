@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,10 +23,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Headphones
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,10 +52,10 @@ enum class MainTab(
     val icon: ImageVector,
     val subTabs: List<String>
 ) {
-    DEVICE("Perangkat", Icons.Rounded.Headphones, emptyList()),
-    SOUND("Suara", Icons.Rounded.GraphicEq, listOf("Player", "EQ", "Tidur")),
-    TRANSLATE("AI", Icons.Rounded.Translate, listOf("Mode", "Teks")),
-    PROFILE("Audit", Icons.Rounded.Person, listOf("Spek", "Cari", "BT"))
+    DEVICE("Perangkat", Icons.Outlined.Headphones, emptyList()),
+    SOUND("Suara", Icons.Outlined.GraphicEq, listOf("Player", "EQ", "Tidur")),
+    TRANSLATE("AI", Icons.Outlined.Translate, listOf("Mode", "Bicara")),
+    PROFILE("Audit", Icons.Outlined.Person, listOf("Spek", "Cari", "BT"))
 }
 
 @Composable
@@ -66,10 +69,10 @@ fun MorphingDock(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Connected floating sub-pill (inspired by ref 232278.jpg)
+        // Connected floating sub-pill with flared organic neck (ref 232278.jpg)
         AnimatedVisibility(
             visible = selectedTab.subTabs.isNotEmpty(),
             enter = fadeIn() + slideInVertically { it / 2 },
@@ -80,9 +83,8 @@ fun MorphingDock(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(WpDock)
-                        .border(1.dp, WpAccent.copy(alpha = 0.28f), CircleShape)
                         .padding(horizontal = 6.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     selectedTab.subTabs.forEachIndexed { index, title ->
@@ -95,36 +97,56 @@ fun MorphingDock(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) { onSelectSubTab(index) }
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                                .padding(horizontal = 18.dp, vertical = 7.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = title,
-                                color = if (active) Color.Black else WpTextPrimary,
+                                color = if (active) Color(0xFF1A1A18) else WpTextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
                             )
                         }
                     }
                 }
-                // Subtle vertical connector line to dock
-                Box(
+
+                // Smooth concave flared bridge connecting sub-pill to dock (ref 232278.jpg)
+                Canvas(
                     modifier = Modifier
-                        .width(2.dp)
-                        .height(8.dp)
-                        .background(WpAccent.copy(alpha = 0.65f))
-                )
+                        .width(38.dp)
+                        .height(10.dp)
+                ) {
+                    val w = size.width
+                    val h = size.height
+                    val bridge = Path().apply {
+                        moveTo(0f, 0f)
+                        quadraticTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
+                        lineTo(w * 0.52f, h)
+                        quadraticTo(w * 0.58f, h * 0.25f, w, 0f)
+                        close()
+                    }
+                    drawPath(path = bridge, color = WpDock)
+                    val leftEdge = Path().apply {
+                        moveTo(0f, 0f)
+                        quadraticTo(w * 0.42f, h * 0.25f, w * 0.48f, h)
+                    }
+                    val rightEdge = Path().apply {
+                        moveTo(w, 0f)
+                        quadraticTo(w * 0.58f, h * 0.25f, w * 0.52f, h)
+                    }
+                    drawPath(leftEdge, WpAccent.copy(alpha = 0.72f), style = Stroke(width = 2.2f))
+                    drawPath(rightEdge, WpAccent.copy(alpha = 0.72f), style = Stroke(width = 2.2f))
+                }
             }
         }
 
-        // Main pill dock
+        // Main ultra-clean pill dock (ref 232278.jpg)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(36.dp))
+                .clip(RoundedCornerShape(40.dp))
                 .background(WpDock)
-                .border(1.dp, Color(0xFF323230), RoundedCornerShape(36.dp))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -133,13 +155,13 @@ fun MorphingDock(
                 val pillModifier = if (isSelected) {
                     Modifier
                         .clip(CircleShape)
-                        .background(Color(0xFF181816))
-                        .border(1.2.dp, WpAccent, CircleShape)
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .background(Color(0xFF1D1D1B))
+                        .border(1.3.dp, WpAccent, CircleShape)
+                        .padding(horizontal = 18.dp, vertical = 11.dp)
                 } else {
                     Modifier
                         .clip(CircleShape)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = 16.dp, vertical = 11.dp)
                 }
 
                 Row(
@@ -157,7 +179,7 @@ fun MorphingDock(
                         modifier = Modifier.size(22.dp)
                     )
                     if (isSelected) {
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = tab.label,
                             color = WpTextPrimary,
